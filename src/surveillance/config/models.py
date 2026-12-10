@@ -33,13 +33,14 @@ class CameraConfig(BaseModel):
     @field_validator("id")
     @classmethod
     def _id_safe(cls, v: str) -> str:
-        if not v.replace("_", "").isalnum():
-            raise ValueError("id faqat harf, raqam va '_' dan iborat bo'lishi kerak")
+        if not v.replace("_", "").replace("-", "").isalnum():
+            raise ValueError("id faqat harf, raqam, '_' va '-' dan iborat bo'lishi kerak")
         return v
 
     def _env(self, suffix: str, legacy: str) -> str:
-        """CAMERA_<ID>_<SUFFIX> ni, bo'lmasa eski CAMERA_<LEGACY> ni qaytaradi."""
-        return os.getenv(f"CAMERA_{self.id.upper()}_{suffix}") or os.getenv(f"CAMERA_{legacy}", "")
+        """CAMERA_<ID>_<SUFFIX> ni, bo'lmasa eski CAMERA_<LEGACY> ni qaytaradi (id dagi '-' -> '_')."""
+        key = self.id.upper().replace("-", "_")
+        return os.getenv(f"CAMERA_{key}_{suffix}") or os.getenv(f"CAMERA_{legacy}", "")
 
     def credentials(self) -> tuple[str, str]:
         return self._env("USER", "USERNAME"), self._env("PASSWORD", "PASSWORD")

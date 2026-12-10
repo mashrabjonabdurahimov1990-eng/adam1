@@ -37,6 +37,12 @@ Linux/macOS: `source .venv/bin/activate`.
 **Eski format bilan moslik:** agar `CAMERA_<ID>_*` berilmagan bo'lsa, `CAMERA_HOST`, `CAMERA_PORT`,
 `CAMERA_USERNAME`, `CAMERA_PASSWORD`, `CAMERA_RTSP_PATH` ishlatiladi (kamera `ip` i yaml'da bo'sh qoldirilsa).
 Ustuvorlik: yaml (`ip`, `port`, `rtsp_path`) → `CAMERA_<ID>_*` → eski `CAMERA_*`.
+`id` dagi `-` `.env` kalitida `_` ga almashadi (`home-camera-01` → `CAMERA_HOME_CAMERA_01_USER`).
+
+**Qo'llab-quvvatlanmaydigan eski kalitlar:** avvalgi `cameras.yaml` dagi `host_env`, `port_env`,
+`username_env`, `password_env`, `rtsp_path_env` **endi ishlatilmaydi** va e'tiborsiz qoldiriladi (xato bermaydi).
+Eski `.env` (`CAMERA_HOST` va h.k.) ishlashda davom etadi, lekin `cameras.yaml` dagi kamera uchun
+`ip` ni yozing yoki `CAMERA_HOST` ni bering; boshqa env nomlari kerak bo'lsa, `.env` kalitlarini yuqoridagi formatga o'tkazing.
 
 Hikvision RTSP: `rtsp://user:pass@IP:554/Streaming/Channels/101` (main, 4MP) yoki `/102` (sub-stream, AI uchun tavsiya).
 

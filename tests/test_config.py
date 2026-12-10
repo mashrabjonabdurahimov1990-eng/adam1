@@ -34,6 +34,13 @@ def test_rtsp_url_masks_password(monkeypatch):
     assert cam.rtsp_url() == "rtsp://admin:secret@10.0.0.5:554/Streaming/Channels/102"
 
 
+def test_hyphenated_id_maps_to_underscore_env(monkeypatch):
+    monkeypatch.setenv("CAMERA_HOME_CAMERA_01_USER", "h")
+    monkeypatch.setenv("CAMERA_HOME_CAMERA_01_PASSWORD", "w")
+    cam = CameraConfig(id="home-camera-01", ip="192.0.2.7")
+    assert cam.credentials() == ("h", "w")
+
+
 def test_duplicate_camera_ids_rejected():
     c = {"id": "a", "ip": "1.1.1.1"}
     with pytest.raises(ValidationError):
