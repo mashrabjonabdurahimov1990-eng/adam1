@@ -1,0 +1,16 @@
+app:
+  name: hikvision-ai-surveillance
+  log_level: INFO
+  data_dir: data
+  snapshot_dir: data/snapshots
+  clip_dir: data/clips
+
+processing:
+  # CPU-friendly starting point; tune after measuring performance.
+  frame_skip: 5
+  resize_width: 960
+
+ai:
+  enabled: false
+  device: cpu
+  model: models/yolo11n.pt
