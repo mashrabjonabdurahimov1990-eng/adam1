@@ -41,7 +41,32 @@ def test_hyphenated_id_maps_to_underscore_env(monkeypatch):
     assert cam.credentials() == ("h", "w")
 
 
+def test_camera_port_and_path_use_per_camera_env(monkeypatch):
+    monkeypatch.setenv("CAMERA_CAM1_PORT", "8554")
+    monkeypatch.setenv("CAMERA_CAM1_RTSP_PATH", "/custom/stream")
+    cam = CameraConfig(id="cam1")
+    assert cam.resolved_port == 8554
+    assert cam.resolved_rtsp_path == "/custom/stream"
+
+
+def test_yaml_port_and_path_override_env(monkeypatch):
+    monkeypatch.setenv("CAMERA_CAM1_PORT", "8554")
+    monkeypatch.setenv("CAMERA_CAM1_RTSP_PATH", "/custom/stream")
+    cam = CameraConfig(id="cam1", port=554, rtsp_path="/Streaming/Channels/102")
+    assert cam.resolved_port == 554
+    assert cam.resolved_rtsp_path == "/Streaming/Channels/102"
+
+
 def test_duplicate_camera_ids_rejected():
     c = {"id": "a", "ip": "1.1.1.1"}
     with pytest.raises(ValidationError):
         AppConfig(cameras=[c, c])
+
+
+def test_config_defaults_are_independent():
+    first = AppConfig()
+    second = AppConfig()
+    first.cameras.append(CameraConfig(id="cam1"))
+    first.ai.enabled = True
+    assert second.cameras == []
+    assert second.ai.enabled is False
