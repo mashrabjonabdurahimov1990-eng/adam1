@@ -1,14 +1,40 @@
+# Maxfiy ma'lumotlar
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 *.egg-info/
+build/
+dist/
 .pytest_cache/
-.env
-.env.*
-!.env.example
-data/
-logs/
-models/*.pt
-models/*.onnx
+
+# Muharrir / OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+
+# AI modellari
+models/*
+!models/.gitkeep
+
+# Ish vaqtidagi ma'lumotlar (video, rasm, baza, loglar)
+data/snapshots/*
+!data/snapshots/.gitkeep
+data/clips/*
+!data/clips/.gitkeep
+data/*.db
+data/*.sqlite*
+logs/*
+!logs/.gitkeep
+*.log
+*.mp4
+*.avi
+*.mkv

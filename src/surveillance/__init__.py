@@ -1,1 +1,3 @@
-"""Hikvision AI surveillance starter package."""
+"""Hikvision AI surveillance."""
+
+__version__ = "0.1.0"

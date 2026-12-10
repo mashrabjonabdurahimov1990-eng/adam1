@@ -1,19 +1,23 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "hikvision-ai-surveillance"
+name = "surveillance"
 version = "0.1.0"
-description = "Local-first AI video surveillance starter for Hikvision cameras"
+description = "Hikvision IP kameralar uchun AI video kuzatuv (CPU, keyin NVIDIA GPU)"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-  "opencv-python>=4.8",
-  "python-dotenv>=1.0",
+    "numpy",
+    "opencv-python",
+    "pydantic>=2",
+    "pyyaml",
+    "python-dotenv",
 ]
 
 [project.optional-dependencies]
+# CPU rejimi uchun YOLO (torch CPU build bilan)
 ai = ["ultralytics>=8.2"]
 dev = ["pytest>=8.0", "ruff>=0.5"]
 
@@ -22,6 +26,9 @@ surveillance = "surveillance.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100

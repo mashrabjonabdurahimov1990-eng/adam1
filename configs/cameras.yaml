@@ -1,10 +1,10 @@
 cameras:
-  - id: home-camera-01
-    name: Uy kamerasi
-    enabled: true
-    host_env: CAMERA_HOST
-    port_env: CAMERA_PORT
-    username_env: CAMERA_USERNAME
-    password_env: CAMERA_PASSWORD
-    rtsp_path_env: CAMERA_RTSP_PATH
-    # Credentials are loaded from local .env, never stored here.
+  - id: cam1
+    name: Asosiy kamera
+    enabled: false        # kameraga ulanishni yoqish uchun true qiling
+    ip: 192.168.1.64      # o'z kamerangiz IP manzili
+    port: 554
+    # 101 = main-stream (4MP, yozuv uchun), 102 = sub-stream (AI uchun, yengilroq)
+    rtsp_path: /Streaming/Channels/102
+    detect_classes: [person]
+    reconnect_max_delay_s: 30
