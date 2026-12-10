@@ -2,6 +2,8 @@ import argparse
 import logging
 import sys
 
+import yaml
+
 from .config import load_config
 from .utils import setup_logging
 
@@ -18,7 +20,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         cfg = load_config(args.config_dir, args.env_file)
-    except Exception as e:
+    except (OSError, ValueError, yaml.YAMLError) as e:
         print(f"Konfiguratsiya xatosi: {e}", file=sys.stderr)
         return 2
 
@@ -37,9 +39,16 @@ def main(argv: list[str] | None = None) -> int:
     if not enabled:
         log.warning("Yoqilgan kamera yo'q. configs/cameras.yaml da `enabled: true` qiling.")
         return 0
+    missing = [c.id for c in enabled if not c.host]
+    if missing:
+        log.error("Kamera manzili (ip yoki CAMERA_HOST) berilmagan: %s", ", ".join(missing))
+        return 2
 
-    # Keyingi bosqich: CameraManager + processor + UI
-    log.info("Jonli ishlash keyingi bosqichda qo'shiladi.")
+    from .camera import CameraManager
+    from .ui.preview import run_preview
+
+    log.info("Jonli ko'rish boshlandi. Chiqish: Q.")
+    run_preview(CameraManager(cfg))
     return 0
 
 

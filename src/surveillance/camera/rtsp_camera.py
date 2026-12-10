@@ -1,7 +1,6 @@
 import logging
 import os
 import threading
-import time
 
 import cv2
 import numpy as np

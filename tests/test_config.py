@@ -4,6 +4,28 @@ from pydantic import ValidationError
 from surveillance.config import AppConfig, CameraConfig
 
 
+def test_legacy_env_fallback(monkeypatch):
+    for k in ("CAMERA_CAM1_USER", "CAMERA_CAM1_PASSWORD"):
+        monkeypatch.delenv(k, raising=False)
+    monkeypatch.setenv("CAMERA_HOST", "10.0.0.9")
+    monkeypatch.setenv("CAMERA_PORT", "8554")
+    monkeypatch.setenv("CAMERA_USERNAME", "old")
+    monkeypatch.setenv("CAMERA_PASSWORD", "p@ss")
+    monkeypatch.setenv("CAMERA_RTSP_PATH", "/Streaming/Channels/101")
+    cam = CameraConfig(id="cam1")
+    assert cam.rtsp_url() == "rtsp://old:p%40ss@10.0.0.9:8554/Streaming/Channels/101"
+    assert "p%40ss" not in cam.rtsp_url(mask_password=True)
+
+
+def test_new_env_and_yaml_take_priority(monkeypatch):
+    monkeypatch.setenv("CAMERA_HOST", "10.0.0.9")
+    monkeypatch.setenv("CAMERA_USERNAME", "old")
+    monkeypatch.setenv("CAMERA_CAM1_USER", "new")
+    monkeypatch.setenv("CAMERA_CAM1_PASSWORD", "x")
+    cam = CameraConfig(id="cam1", ip="192.0.2.1", port=555, rtsp_path="/s")
+    assert cam.rtsp_url() == "rtsp://new:x@192.0.2.1:555/s"
+
+
 def test_rtsp_url_masks_password(monkeypatch):
     monkeypatch.setenv("CAMERA_CAM1_USER", "admin")
     monkeypatch.setenv("CAMERA_CAM1_PASSWORD", "secret")

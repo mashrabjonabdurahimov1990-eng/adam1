@@ -23,9 +23,10 @@ class CameraConfig(BaseModel):
     id: str
     name: str = ""
     enabled: bool = True
-    ip: str
-    port: int = 554
-    rtsp_path: str = "/Streaming/Channels/102"
+    # ip/port/rtsp_path bo'sh bo'lsa, eski CAMERA_HOST / CAMERA_PORT / CAMERA_RTSP_PATH ishlatiladi
+    ip: str = ""
+    port: int | None = None
+    rtsp_path: str | None = None
     detect_classes: list[str] = ["person"]
     reconnect_max_delay_s: int = Field(30, ge=1)
 
@@ -36,16 +37,31 @@ class CameraConfig(BaseModel):
             raise ValueError("id faqat harf, raqam va '_' dan iborat bo'lishi kerak")
         return v
 
+    def _env(self, suffix: str, legacy: str) -> str:
+        """CAMERA_<ID>_<SUFFIX> ni, bo'lmasa eski CAMERA_<LEGACY> ni qaytaradi."""
+        return os.getenv(f"CAMERA_{self.id.upper()}_{suffix}") or os.getenv(f"CAMERA_{legacy}", "")
+
     def credentials(self) -> tuple[str, str]:
-        key = f"CAMERA_{self.id.upper()}"
-        return os.getenv(f"{key}_USER", ""), os.getenv(f"{key}_PASSWORD", "")
+        return self._env("USER", "USERNAME"), self._env("PASSWORD", "PASSWORD")
+
+    @property
+    def host(self) -> str:
+        return self.ip or self._env("HOST", "HOST")
+
+    @property
+    def resolved_port(self) -> int:
+        return self.port or int(self._env("PORT", "PORT") or 554)
+
+    @property
+    def resolved_rtsp_path(self) -> str:
+        return self.rtsp_path or self._env("RTSP_PATH", "RTSP_PATH") or "/Streaming/Channels/102"
 
     def rtsp_url(self, mask_password: bool = False) -> str:
         user, password = self.credentials()
         if mask_password:
             password = "***"
         auth = f"{quote(user, safe='')}:{quote(password, safe='*')}@" if user else ""
-        return f"rtsp://{auth}{self.ip}:{self.port}{self.rtsp_path}"
+        return f"rtsp://{auth}{self.host}:{self.resolved_port}{self.resolved_rtsp_path}"
 
 
 class AppConfig(BaseModel):
