@@ -1,0 +1,14 @@
+log_level: INFO
+log_dir: logs
+
+ai:
+  enabled: false          # birinchi bosqichda o'chiq
+  detector: motion        # motion | yolo
+  device: cpu             # cpu | cuda (NVIDIA GPU qo'shilganda "cuda" ga o'zgartiring)
+  model_path: models/yolov8n.pt
+  process_every_n_frames: 5
+  confidence: 0.4
+
+storage:
+  data_dir: data
+  retention_days: 14

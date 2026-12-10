@@ -1,0 +1,10 @@
+cameras:
+  - id: cam1
+    name: Asosiy kamera
+    enabled: false        # kameraga ulanishni yoqish uchun true qiling
+    ip: 192.168.1.64      # o'z kamerangiz IP manzili
+    port: 554
+    # 101 = main-stream (4MP, yozuv uchun), 102 = sub-stream (AI uchun, yengilroq)
+    rtsp_path: /Streaming/Channels/102
+    detect_classes: [person]
+    reconnect_max_delay_s: 30
