@@ -1,0 +1,10 @@
+cameras:
+  - id: home-camera-01
+    name: Uy kamerasi
+    enabled: true
+    host_env: CAMERA_HOST
+    port_env: CAMERA_PORT
+    username_env: CAMERA_USERNAME
+    password_env: CAMERA_PASSWORD
+    rtsp_path_env: CAMERA_RTSP_PATH
+    # Credentials are loaded from local .env, never stored here.
