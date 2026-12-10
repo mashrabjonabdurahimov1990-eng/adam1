@@ -12,7 +12,7 @@ class AIConfig(BaseModel):
     enabled: bool = False
     detector: Literal["motion", "yolo"] = "motion"
     device: Literal["cpu", "cuda"] = "cpu"
-    model_path: str = "models/yolov8n.pt"
+    model_path: str = "models/yolo11n.pt"
     process_every_n_frames: int = Field(5, ge=1)
     confidence: float = Field(0.4, ge=0, le=1)
 
@@ -27,11 +27,11 @@ class CameraConfig(BaseModel):
     name: str = ""
     # Kamera faqat yaml'da aniq `enabled: true` deb yozilganda ishga tushadi
     enabled: bool = False
-    # ip/port/rtsp_path bo'sh bo'lsa, eski CAMERA_HOST / CAMERA_PORT / CAMERA_RTSP_PATH ishlatiladi
+    # Bo'sh qiymatlar tegishli .env qiymatiga fallback qiladi
     ip: str = ""
     port: int | None = None
     rtsp_path: str | None = None
-    detect_classes: list[str] = ["person"]
+    detect_classes: list[str] = Field(default_factory=lambda: ["person"])
     reconnect_max_delay_s: int = Field(30, ge=1)
 
     @model_validator(mode="before")
@@ -55,7 +55,7 @@ class CameraConfig(BaseModel):
         return v
 
     def _env(self, suffix: str, legacy: str) -> str:
-        """CAMERA_<ID>_<SUFFIX> ni, bo'lmasa eski CAMERA_<LEGACY> ni qaytaradi (id dagi '-' -> '_')."""
+        """CAMERA_<ID>_<SUFFIX> ni, bo'lmasa eski CAMERA_<LEGACY> ni qaytaradi."""
         key = self.id.upper().replace("-", "_")
         return os.getenv(f"CAMERA_{key}_{suffix}") or os.getenv(f"CAMERA_{legacy}", "")
 
@@ -68,7 +68,7 @@ class CameraConfig(BaseModel):
 
     @property
     def resolved_port(self) -> int:
-        return self.port or int(self._env("PORT", "PORT") or 554)
+        return self.port if self.port is not None else int(self._env("PORT", "PORT") or 554)
 
     @property
     def resolved_rtsp_path(self) -> str:
@@ -85,9 +85,9 @@ class CameraConfig(BaseModel):
 class AppConfig(BaseModel):
     log_level: str = "INFO"
     log_dir: str = "logs"
-    ai: AIConfig = AIConfig()
-    storage: StorageConfig = StorageConfig()
-    cameras: list[CameraConfig] = []
+    ai: AIConfig = Field(default_factory=AIConfig)
+    storage: StorageConfig = Field(default_factory=StorageConfig)
+    cameras: list[CameraConfig] = Field(default_factory=list)
 
     @field_validator("cameras")
     @classmethod
