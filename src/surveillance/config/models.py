@@ -1,8 +1,11 @@
+import logging
 import os
 from typing import Literal
 from urllib.parse import quote
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+log = logging.getLogger(__name__)
 
 
 class AIConfig(BaseModel):
@@ -22,13 +25,27 @@ class StorageConfig(BaseModel):
 class CameraConfig(BaseModel):
     id: str
     name: str = ""
-    enabled: bool = True
+    # Kamera faqat yaml'da aniq `enabled: true` deb yozilganda ishga tushadi
+    enabled: bool = False
     # ip/port/rtsp_path bo'sh bo'lsa, eski CAMERA_HOST / CAMERA_PORT / CAMERA_RTSP_PATH ishlatiladi
     ip: str = ""
     port: int | None = None
     rtsp_path: str | None = None
     detect_classes: list[str] = ["person"]
     reconnect_max_delay_s: int = Field(30, ge=1)
+
+    @model_validator(mode="before")
+    @classmethod
+    def _disable_legacy_format(cls, data):
+        """Eski `*_env` formatidagi kamera avtomatik ulanmasligi uchun o'chiriladi."""
+        if isinstance(data, dict) and any(k.endswith("_env") for k in data):
+            log.warning(
+                "Kamera %r eski (*_env) formatda: xavfsizlik uchun enabled=false qilindi. "
+                "Yangi formatga o'tkazib, `enabled: true` ni qo'lda yozing.", data.get("id"),
+            )
+            data = {k: v for k, v in data.items() if not k.endswith("_env")}
+            data["enabled"] = False
+        return data
 
     @field_validator("id")
     @classmethod

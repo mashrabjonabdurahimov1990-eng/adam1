@@ -40,9 +40,11 @@ Ustuvorlik: yaml (`ip`, `port`, `rtsp_path`) → `CAMERA_<ID>_*` → eski `CAMER
 `id` dagi `-` `.env` kalitida `_` ga almashadi (`home-camera-01` → `CAMERA_HOME_CAMERA_01_USER`).
 
 **Qo'llab-quvvatlanmaydigan eski kalitlar:** avvalgi `cameras.yaml` dagi `host_env`, `port_env`,
-`username_env`, `password_env`, `rtsp_path_env` **endi ishlatilmaydi** va e'tiborsiz qoldiriladi (xato bermaydi).
-Eski `.env` (`CAMERA_HOST` va h.k.) ishlashda davom etadi, lekin `cameras.yaml` dagi kamera uchun
-`ip` ni yozing yoki `CAMERA_HOST` ni bering; boshqa env nomlari kerak bo'lsa, `.env` kalitlarini yuqoridagi formatga o'tkazing.
+`username_env`, `password_env`, `rtsp_path_env` **endi ishlatilmaydi**. Bunday (eski formatdagi) kamera
+ogohlantirish bilan **avtomatik `enabled: false`** qilinadi, yaml'da `enabled: true` yozilgan bo'lsa ham.
+Uni ishlatish uchun yangi formatga o'tkazing (`ip`, `.env` kalitlari) va `enabled: true` ni qo'lda yozing.
+Umuman, `enabled` yozilmasa kamera **o'chiq** hisoblanadi: faqat aniq `enabled: true` kamerani ishga tushiradi.
+Eski `.env` (`CAMERA_HOST` va h.k.) fallback sifatida ishlashda davom etadi.
 
 Hikvision RTSP: `rtsp://user:pass@IP:554/Streaming/Channels/101` (main, 4MP) yoki `/102` (sub-stream, AI uchun tavsiya).
 
